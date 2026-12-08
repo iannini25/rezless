@@ -55,6 +55,15 @@ const standing: [unknown[], number[]][] = [
 ]
 
 describe('llGetObjectDetails avatars', () => {
+  it('hides an avatar explicitly marked out of the region', async () => {
+    const { read, script } = await fixture('out = llGetObjectDetails(A, [OBJECT_POS]);')
+    expect(read()).toEqual([POSITION])
+    script.setAgentInRegion(AVATAR.toUpperCase(), false)
+    expect(read()).toEqual([])
+    script.setAgentInRegion(AVATAR, true)
+    expect(read()).toEqual([POSITION])
+  })
+
   it.each(standing.map(([values, types], index) => ({ flag: index + 1, values, types })))('reads flag $flag with its LSL type', async ({ flag, values, types }) => {
     const f = await fixture(`out = llGetObjectDetails(A, [${flag}]);`)
     expect(f.read()).toEqual(values)

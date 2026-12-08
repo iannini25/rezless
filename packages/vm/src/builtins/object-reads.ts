@@ -539,6 +539,7 @@ export const llGetObjectDetails: BuiltinImpl = (ctx, args) => {
   const id = keyArg(args)
   // A detached object still reads its own prims while its attach event runs.
   const prim = findObjectPrim(ctx, id) ?? ctx.linkset.prims.find((p) => p.key.toLowerCase() === id.toLowerCase())
+  if (!prim && ctx.state.agentPresence.get(id.toLowerCase()) === false) return []
   const local = prim ? undefined : findObjectAvatar(ctx, id)
   const left = prim || local ? undefined : lingering(ctx, id)
   const avatar = local ?? left?.avatar
